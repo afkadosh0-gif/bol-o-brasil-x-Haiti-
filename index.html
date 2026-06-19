@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bolão Brasil x Haiti</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#009c3b,#ffdf00);
+    min-height:100vh;
+    padding:30px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.card{
+    background:#fff;
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.header{
+    text-align:center;
+    color:#222;
+}
+
+.header h1{
+    font-size:2.5rem;
+}
+
+.match{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    margin-top:20px;
+    font-size:2rem;
+    font-weight:bold;
+}
+
+.team{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.team span{
+    font-size:3rem;
+}
+
+.vs{
+    color:#666;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr auto;
+    gap:10px;
+    margin-top:20px;
+}
+
+input{
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+}
+
+button{
+    background:#009c3b;
+    color:#fff;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#007b2f;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th{
+    background:#009c3b;
+    color:white;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+    text-align:center;
+}
+
+.leader{
+    background:#fff8d6;
+    font-weight:bold;
+}
+
+.resultado{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+}
+
+.badge{
+    background:#009c3b;
+    color:white;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+@media(max-width:700px){
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card header">
+    <h1>🏆 Bolão Copa 2026</h1>
+
+    <div class="match">
+        <div class="team">
+            <span>🇧🇷</span>
+            Brasil
+        </div>
+
+        <div class="vs">X</div>
+
+        <div class="team">
+            <span>🇭🇹</span>
+            Haiti
+        </div>
+    </div>
+
+    <br>
+
+    <span class="badge">
+        Grupo C
+    </span>
+</div>
+
+<div class="card">
+
+    <h2>Adicionar Palpite</h2>
+
+    <div class="form-grid">
+        <input id="nome" placeholder="Nome do participante">
+
+        <input id="bra" type="number" min="0" placeholder="Brasil">
+
+        <input id="hai" type="number" min="0" placeholder="Haiti">
+
+        <button onclick="adicionarPalpite()">
+            Salvar
+        </button>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Resultado Oficial</h2>
+
+    <div class="resultado">
+
+        <input id="resultadoBrasil"
+               type="number"
+               min="0"
+               placeholder="Brasil">
+
+        <input id="resultadoHaiti"
+               type="number"
+               min="0"
+               placeholder="Haiti">
+
+        <button onclick="calcularRanking()">
+            Atualizar Ranking
+        </button>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>📋 Palpites</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Participante</th>
+                <th>Palpite</th>
+            </tr>
+        </thead>
+
+        <tbody id="listaPalpites"></tbody>
+    </table>
+
+</div>
+
+<div class="card">
+
+    <h2>🏅 Ranking</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Posição</th>
+                <th>Participante</th>
+                <th>Pontos</th>
+            </tr>
+        </thead>
+
+        <tbody id="ranking"></tbody>
+    </table>
+
+</div>
+
+</div>
+
+<script>
+
+let palpites = [];
+
+function adicionarPalpite(){
+
+    let nome = document.getElementById("nome").value;
+    let bra = Number(document.getElementById("bra").value);
+    let hai = Number(document.getElementById("hai").value);
+
+    if(!nome) return;
+
+    palpites.push({
+        nome,
+        bra,
+        hai,
+        pontos:0
+    });
+
+    renderPalpites();
+
+    document.getElementById("nome").value="";
+    document.getElementById("bra").value="";
+    document.getElementById("hai").value="";
+}
+
+function renderPalpites(){
+
+    let html="";
+
+    palpites.forEach(p=>{
+
+        html += `
+        <tr>
+            <td>${p.nome}</td>
+            <td>${p.bra} x ${p.hai}</td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("listaPalpites").innerHTML = html;
+}
+
+function calcularRanking(){
+
+    let resultadoBrasil =
+        Number(document.getElementById("resultadoBrasil").value);
+
+    let resultadoHaiti =
+        Number(document.getElementById("resultadoHaiti").value);
+
+    palpites.forEach(p=>{
+
+        let pontos = 0;
+
+        // placar exato
+        if(
+            p.bra === resultadoBrasil &&
+            p.hai === resultadoHaiti
+        ){
+            pontos = 10;
+        }
+
+        else{
+
+            let vencedorReal =
+                resultadoBrasil > resultadoHaiti ? "BRA" :
+                resultadoBrasil < resultadoHaiti ? "HAI" :
+                "EMP";
+
+            let vencedorPalpite =
+                p.bra > p.hai ? "BRA" :
+                p.bra < p.hai ? "HAI" :
+                "EMP";
+
+            if(vencedorReal === vencedorPalpite)
+                pontos += 5;
+
+            let diferenca =
+                Math.abs(resultadoBrasil - p.bra) +
+                Math.abs(resultadoHaiti - p.hai);
+
+            pontos += Math.max(0, 4 - diferenca);
+        }
+
+        p.pontos = pontos;
+    });
+
+    let ranking = [...palpites]
+        .sort((a,b)=>b.pontos-a.pontos);
+
+    let html="";
+
+    ranking.forEach((p,index)=>{
+
+        html += `
+        <tr class="${index===0?'leader':''}">
+            <td>${index+1}º</td>
+            <td>${p.nome}</td>
+            <td>${p.pontos}</td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("ranking").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
